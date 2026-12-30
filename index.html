@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feliz Año Nuevo 2027</title>
+<meta name="description" content="Tenemos una sorpresa para ti. Toca y mira los fuegos artificiales.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🎆 ¡Feliz Año Nuevo 2027! La familia Duran Barahona">
+<meta property="og:description" content="Tenemos una sorpresa para ti. Toca y mira los fuegos artificiales ✨">
+<meta property="og:url" content="https://TU-SITIO.onrender.com/">
+<meta property="og:image" content="https://TU-SITIO.onrender.com/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_LA">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#050a1e;color:#fff;font-family:Cinzel,Georgia,serif}
+canvas{position:fixed;inset:0;touch-action:manipulation;cursor:pointer}
+.t{position:fixed;left:0;width:100%;text-align:center;pointer-events:none;padding:0 12px;box-sizing:border-box}
+h1{top:calc(18px + env(safe-area-inset-top,0px));margin:0;font-size:clamp(16px,3.4vw,34px);letter-spacing:.08em;text-shadow:0 0 14px #7fb4ff}
+#cuenta{top:22%;font-size:clamp(90px,20vw,190px);font-weight:900;color:#fff3b0;text-shadow:0 0 40px #ffb300}
+#msg{top:17%;display:none;animation:entra 1.2s ease-out}
+#msg div{font:400 clamp(48px,10vw,100px) 'Great Vibes',cursive;text-shadow:0 0 22px #fff}
+#msg b{display:block;font-size:clamp(84px,19vw,190px);line-height:1;background:linear-gradient(100deg,#b8860b,#fff6c2,#ffc93c,#fff6c2,#b8860b);background-size:250%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ffb300);animation:brillo 3s linear infinite}
+#msg p{font-size:clamp(13px,2.4vw,22px);margin:12px 0;text-shadow:0 0 8px #000,0 0 8px #000}
+@keyframes entra{from{transform:scale(.3);opacity:0}}
+@keyframes brillo{to{background-position:250%}}
+.b{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#0b1433cc;border:1px solid #ffcc55;color:#ffe9a8;font:700 13px Cinzel,serif;padding:9px 14px;border-radius:20px;cursor:pointer}
+#son{right:12px}#rep{left:12px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<h1 class="t">LA FAMILIA DURAN BARAHONA LES DESEA</h1>
+<div id="cuenta" class="t">10</div>
+<div id="msg" class="t"><div>Feliz Año Nuevo</div><b>2027</b><p>Salud, amor, unión y muchos sueños cumplidos</p></div>
+<button class="b" id="rep">Repetir cuenta</button>
+<button class="b" id="son">Activar sonido</button>
+<script>
+const cv=document.getElementById('cv'),x=cv.getContext('2d'),$=i=>document.getElementById(i);
+let W,H,S,estrellas,edificios,parts=[],cohetes=[],confeti=[],inicio=performance.now(),fiesta=false,prox=0,ant=11,audio=null;
+const COL=['#ff2d55','#ffcc00','#00e5ff','#ff6bff','#7cff6b','#ffffff','#ff8a1f'],al=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+
+function medir(){
+  const d=Math.min(devicePixelRatio||1,2);
+  W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';x.setTransform(d,0,0,d,0,0);
+  S=Math.min(1,W/800,H/650)*.6+.4;
+  estrellas=Array.from({length:150},()=>({x:al(0,W),y:al(0,H*.7),r:al(.3,1.5),f:al(0,6)}));
+  edificios=[];
+  for(let i=-10;i<W;){const w=al(35,80)*S,h=al(50,170)*S,v=[];
+    for(let a=7;a<w-8;a+=12*S)for(let b=12;b<h-8;b+=16*S)if(Math.random()<.4)v.push([a,b,al(0,9)]);
+    edificios.push({x:i,w,h,v,techo:Math.random()*3|0});i+=w+3;}
+}
+addEventListener('resize',medir);medir();
+
+function sonar(f,dur,vol,tipo){
+  if(!audio)return;
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+  o.type=tipo;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.5,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(audio.destination);o.start();o.stop(t+dur);
+}
+function lanzar(tx,ty){cohetes.push({x:tx+al(-60,60),y:H,tx,ty,t:0,x0:0,c:pick(COL)});const c=cohetes[cohetes.length-1];c.x0=c.x}
+function explotar(px,py,c){
+  const tipo=Math.random()*5|0,n=tipo==3?70:110,v=al(3,6)*S,c2=pick(COL);
+  for(let i=0;i<n;i++){
+    const a=i/n*Math.PI*2;let vx,vy;
+    if(tipo==1){vx=Math.cos(a)*v;vy=Math.sin(a)*v}                       // anillo
+    else if(tipo==2){vx=16*Math.sin(a)**3*v/15;vy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*v/15} // corazón
+    else{const r=al(.2,1)*v;vx=Math.cos(a)*r;vy=Math.sin(a)*r}
+    parts.push({x:px,y:py,vx,vy,v:1,c:tipo==3?'#ffd36b':tipo==4&&i%2?c2:c,g:tipo==3?.06:.035,d:tipo==3?.007:al(.009,.017)});
+  }
+  sonar(al(90,160),.6,.18,'triangle');
+}
+
+function forma(pts,color){x.fillStyle=color;x.beginPath();pts.forEach(p=>x.lineTo(p[0],p[1]));x.closePath();x.fill()}
+function luz(px,py,w,h,c){x.fillStyle=c;x.fillRect(px,py,w,h)}
+
+function torre(cx,base,seg){
+  const k=S*1.15,Y=v=>base-v*k,w=34*k;
+  luz(cx-w,Y(230),w*2,230*k,'#1b1630');
+  for(let i=-3;i<=3;i++)luz(cx+i*9*k,Y(215),2*k,215*k,'#3a2d4d');
+  for(let j=25;j<200;j+=38)for(let i=-2;i<=2;i++)luz(cx+i*12*k-2*k,Y(j+14),4*k,14*k,'#ffc966');
+  luz(cx-44*k,Y(322),88*k,92*k,'#2a2142');
+  luz(cx-48*k,Y(326),96*k,6*k,'#c99a3d');luz(cx-48*k,Y(232),96*k,6*k,'#c99a3d');
+  [-44,44].forEach(o=>forma([[cx+o*k-6*k,Y(326)],[cx+o*k,Y(356)],[cx+o*k+6*k,Y(326)]],'#c99a3d'));
+  luz(cx-32*k,Y(358),64*k,32*k,'#1b1630');
+  for(let i=-2;i<=2;i++)luz(cx+i*12*k-3*k,Y(352),6*k,22*k,'#ffb84d');
+  forma([[cx-40*k,Y(358)],[cx-9*k,Y(420)],[cx,Y(470)],[cx+9*k,Y(420)],[cx+40*k,Y(358)]],'#2b3350');
+  luz(cx-1,Y(495),2,28*k,'#ffd86b');
+  // esfera del reloj
+  const cy=Y(277),R=34*k;
+  x.shadowColor='#ffd36b';x.shadowBlur=35;x.fillStyle='#fff4cf';x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.shadowBlur=0;
+  x.strokeStyle='#b8862b';x.lineWidth=4*k;x.stroke();
+  x.fillStyle='#241a10';x.textAlign='center';x.textBaseline='middle';x.font=`bold ${7*k}px Cinzel,serif`;
+  ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((n,i)=>{const a=i*Math.PI/6;x.fillText(n,cx+Math.sin(a)*R*.76,cy-Math.cos(a)*R*.76)});
+  const mano=(a,l,g,c)=>{x.strokeStyle=c;x.lineWidth=g*k;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.sin(a)*l*k,cy-Math.cos(a)*l*k);x.stroke()};
+  const s=fiesta?0:-seg; // segundos respecto a medianoche
+  mano(s/43200*6.283,17,3.5,'#241a10');mano(s/3600*6.283,25,2.2,'#241a10');mano(s/60*6.283,28,1,'#c0182b');
+}
+function rueda(cx,base,t){
+  const R=110*S,cy=base-R-25*S;
+  x.strokeStyle='#4a5f96';x.lineWidth=2;
+  x.beginPath();x.arc(cx,cy,R,0,7);x.moveTo(cx-R*.5,base);x.lineTo(cx,cy);x.lineTo(cx+R*.5,base);x.stroke();
+  for(let i=0;i<18;i++){const a=i*Math.PI/9+t/9000,px=cx+Math.cos(a)*R,py=cy+Math.sin(a)*R;
+    x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();x.fillStyle=COL[i%COL.length];x.beginPath();x.arc(px,py,4*S,0,7);x.fill()}
+}
+
+function loop(t){
+  const trans=(t-inicio)/1000,seg=Math.max(0,10-trans),base=H-Math.max(75,H*.13);
+  if(!fiesta){
+    const n=Math.ceil(seg);
+    if(n!==ant&&n>0){ant=n;$('cuenta').textContent=n;sonar(880,.12,.12,'square')}
+    if(seg==0){fiesta=true;$('cuenta').style.display='none';$('msg').style.display='block';
+      for(let i=0;i<7;i++)lanzar(W*(i+.5)/7,al(H*.1,H*.45));
+      confeti=Array.from({length:130},()=>({x:al(0,W),y:al(-H,0),v:al(1,2.6),f:al(0,6),c:pick(COL)}));
+      [0,1,2].forEach(i=>setTimeout(()=>sonar(220,2,.3,'sine'),i*900))}
+  }
+  const g=x.createLinearGradient(0,0,0,base);g.addColorStop(0,'#02041100');g.addColorStop(0,'#020411');g.addColorStop(1,'#1d1b4d');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  estrellas.forEach(e=>{x.globalAlpha=.4+.6*Math.abs(Math.sin(t/900+e.f));luz(e.x,e.y,e.r,e.r,'#fff')});x.globalAlpha=1;
+  x.shadowColor='#cfe0ff';x.shadowBlur=30;x.fillStyle='#eef3ff';x.beginPath();x.arc(W*.87,H*.2,26*S,0,7);x.fill();x.shadowBlur=0;
+
+  rueda(W*.79,base,t);
+  edificios.forEach(e=>{const y=base-e.h*.85;luz(e.x,y,e.w,e.h,'#0b1030');
+    if(e.techo==1)forma([[e.x,y],[e.x+e.w/2,y-22*S],[e.x+e.w,y]],'#0b1030');
+    if(e.techo==2)luz(e.x+e.w/2-1,y-24*S,2,24*S,'#0b1030');
+    e.v.forEach(v=>{if(v[1]<e.h*.85-6&&Math.sin(t/1500+v[2])>-.7)luz(e.x+v[0],y+v[1],4*S,6*S,'#e9b75a')})});
+  torre(Math.max(60*S,W*.17),base,seg);
+
+  // río con reflejos
+  luz(0,base,W,H-base,'#060b24');luz(0,base,W,2,'#c99a3d');
+  for(let i=0;i<90;i++){const py=base+6+(i*37%(H-base)),px=(i*131+Math.sin(t/700+i)*14)%W;
+    x.globalAlpha=.35;luz(px,py,14+i%20,1.5,fiesta?COL[(i+(t/600|0))%COL.length]:'#e9b75a')}x.globalAlpha=1;
+
+  if(t>prox){prox=t+(fiesta?al(250,700):2600);lanzar(al(W*.08,W*.92),al(H*.1,H*.5))}
+  x.globalCompositeOperation='lighter';
+  cohetes=cohetes.filter(c=>{c.t+=.022;const e=1-(1-c.t)**2,px=c.x0+(c.tx-c.x0)*e,py=H+(c.ty-H)*e;
+    for(let i=0;i<8;i++){x.globalAlpha=1-i/8;luz(px,py+i*5,2.5,4,'#ffdc85')}
+    if(c.t>=1){explotar(px,py,c.c);return false}return true});
+  parts=parts.filter(p=>{const ox=p.x,oy=p.y;p.x+=p.vx;p.y+=p.vy;p.vx*=.975;p.vy=p.vy*.975+p.g;p.v-=p.d;
+    if(p.v<=0)return false;
+    x.globalAlpha=p.v*(p.v<.4&&Math.random()<.3?.2:1);x.strokeStyle=p.c;x.lineWidth=2.4;x.beginPath();x.moveTo(ox-p.vx*3,oy-p.vy*3);x.lineTo(p.x,p.y);x.stroke();return true});
+  x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  confeti.forEach(c=>{c.y+=c.v;if(c.y>H)c.y=-10;luz(c.x+Math.sin(t/400+c.f)*18,c.y,6*Math.abs(Math.sin(t/200+c.f))+1,8,c.c)});
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+cv.addEventListener('pointerdown',e=>lanzar(e.clientX,e.clientY));
+$('son').onclick=()=>{
+  if(audio){audio.close();audio=null;$('son').textContent='Activar sonido'}
+  else{audio=new(window.AudioContext||window.webkitAudioContext)();$('son').textContent='Silenciar'}
+};
+$('rep').onclick=()=>{inicio=performance.now();fiesta=false;ant=11;confeti=[];$('msg').style.display='none';$('cuenta').style.display='block'};
+</script>
+</body>
+</html>
